@@ -7,6 +7,7 @@ namespace Componenta\Error\Renderer;
 use Closure;
 use Componenta\Error\Context\HttpErrorContextInterface;
 use Componenta\Error\ErrorContextInterface;
+use Componenta\Error\ErrorOccurrence;
 use Componenta\Error\Http\ErrorContentNegotiator;
 use Throwable;
 use Whoops\Handler\HandlerInterface;
@@ -24,8 +25,9 @@ final readonly class WhoopsRenderer implements ErrorRendererInterface
     {
     }
 
-    public function render(Throwable $exception, ErrorContextInterface $context): RenderedError
+    public function render(ErrorOccurrence $error, ErrorContextInterface $context): RenderedError
     {
+        $exception = $error->exception;
         if (!$context instanceof HttpErrorContextInterface) {
             return new RenderedError(
                 $this->renderWith($exception, new PlainTextHandler()),
@@ -46,7 +48,7 @@ final readonly class WhoopsRenderer implements ErrorRendererInterface
         );
     }
 
-    public function supports(Throwable $exception, ErrorContextInterface $context): bool
+    public function supports(ErrorOccurrence $error, ErrorContextInterface $context): bool
     {
         return true;
     }

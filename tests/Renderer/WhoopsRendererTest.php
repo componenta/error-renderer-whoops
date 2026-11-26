@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Componenta\Error\Renderer\Whoops\Tests\Renderer;
 
+use Componenta\Error\ErrorOccurrence;
 use Componenta\Error\Context\CliContext;
 use Componenta\Error\Renderer\WhoopsRenderer;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -18,7 +19,7 @@ final class WhoopsRendererTest extends TestCase
         $renderer = new WhoopsRenderer();
         $exception = new RuntimeException('Whoops renderer test');
 
-        $output = $renderer->render($exception, CliContext::fromArgv());
+        $output = $renderer->render(new ErrorOccurrence($exception, 'ERR-test'), CliContext::fromArgv());
         self::assertSame('text/plain; charset=utf-8', $output->contentType);
         self::assertSame($output->content, (string) $output);
 
