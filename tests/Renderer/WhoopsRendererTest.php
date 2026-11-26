@@ -19,7 +19,9 @@ final class WhoopsRendererTest extends TestCase
         $exception = new RuntimeException('Whoops renderer test');
 
         $output = $renderer->render($exception, CliContext::fromArgv());
+        self::assertSame('text/plain; charset=utf-8', $output->contentType);
+        self::assertSame($output->content, (string) $output);
 
-        self::assertStringContainsString('Whoops renderer test', $output);
+        self::assertStringContainsString('Whoops renderer test', $output->content);
     }
 }

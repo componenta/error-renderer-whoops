@@ -17,22 +17,22 @@ use Whoops\Run;
 use Whoops\RunInterface;
 
 /** Development renderer; creates a request-local Whoops runner. */
-final readonly class WhoopsRenderer implements HttpErrorRendererInterface
+final readonly class WhoopsRenderer implements ErrorRendererInterface
 {
     /** @param Closure(): RunInterface|null $runFactory */
     public function __construct(private ?Closure $runFactory = null)
     {
     }
 
-    public function render(Throwable $exception, ErrorContextInterface $context): string
+    public function render(Throwable $exception, ErrorContextInterface $context): RenderedError
     {
-        return $context instanceof HttpErrorContextInterface
-            ? $this->renderHttp($exception, $context)->body
-            : $this->renderWith($exception, new PlainTextHandler());
-    }
+        if (!$context instanceof HttpErrorContextInterface) {
+            return new RenderedError(
+                $this->renderWith($exception, new PlainTextHandler()),
+                'text/plain; charset=utf-8',
+            );
+        }
 
-    public function renderHttp(Throwable $exception, HttpErrorContextInterface $context): RenderedError
-    {
         $json = ErrorContentNegotiator::prefersJson($context->request->getHeaderLine('Accept'));
 
         $handler = $json ? new JsonResponseHandler() : new PrettyPageHandler();

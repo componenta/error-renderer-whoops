@@ -16,11 +16,13 @@ final class HttpRepresentationTest extends TestCase
     {
         $renderer = new WhoopsRenderer();
         $error = new RuntimeException('failure');
-        $json = $renderer->renderHttp($error, new HttpContext(new ServerRequest('GET', '/', ['Accept' => 'application/json'])));
-        $html = $renderer->renderHttp($error, new HttpContext(new ServerRequest('GET', '/', ['Accept' => 'application/json;q=0, text/html'])));
+        $json = $renderer->render($error, new HttpContext(new ServerRequest('GET', '/', ['Accept' => 'application/json'])));
+        $html = $renderer->render($error, new HttpContext(new ServerRequest('GET', '/', ['Accept' => 'application/json;q=0, text/html'])));
         self::assertSame('application/json; charset=utf-8', $json->contentType);
-        self::assertIsArray(json_decode($json->body, true, flags: JSON_THROW_ON_ERROR));
+        self::assertIsArray(json_decode($json->content, true, flags: JSON_THROW_ON_ERROR));
         self::assertSame('text/html; charset=utf-8', $html->contentType);
-        self::assertStringContainsString('<html', strtolower($html->body));
+        self::assertStringContainsString('<html', strtolower($html->content));
+        self::assertSame($json->content, (string) $json);
+        self::assertSame($html->content, (string) $html);
     }
 }

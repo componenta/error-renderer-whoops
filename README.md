@@ -16,7 +16,9 @@ composer require componenta/error-renderer-whoops
 use Componenta\Error\Renderer\WhoopsRenderer;
 
 $renderer = new WhoopsRenderer();
-$html = $renderer->render($exception, $context);
+$result = $renderer->render($exception, $context);
+$html = (string) $result;
+$contentType = $result->contentType;
 ```
 
 `WhoopsRenderer` always supports the passed exception/context pair. For HTTP contexts it chooses JSON or HTML output from request headers; for other contexts it falls back to plain text.
@@ -24,3 +26,5 @@ $html = $renderer->render($exception, $context);
 ## Boundary
 
 The package only provides `WhoopsRenderer`. Reporting contracts and HTTP/CLI handlers are provided by `componenta/error-handler`; application renderer/listener wiring is provided by `componenta/error-handler-app`.
+
+`render()` returns the core `RenderedError` value, with `content`, `contentType`, and explicit string conversion. Requires Error Handler 2.
