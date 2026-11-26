@@ -35,8 +35,13 @@ final readonly class WhoopsRenderer implements HttpErrorRendererInterface
     {
         $json = ErrorContentNegotiator::prefersJson($context->request->getHeaderLine('Accept'));
 
+        $handler = $json ? new JsonResponseHandler() : new PrettyPageHandler();
+        if ($handler instanceof PrettyPageHandler) {
+            $handler->handleUnconditionally(true);
+        }
+
         return new RenderedError(
-            $this->renderWith($exception, $json ? new JsonResponseHandler() : new PrettyPageHandler()),
+            $this->renderWith($exception, $handler),
             $json ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8',
         );
     }
