@@ -20,10 +20,11 @@ final class HttpRepresentationTest extends TestCase
         $json = $renderer->render(new ErrorOccurrence($error, 'ERR-test'), new HttpContext(new ServerRequest('GET', '/', ['Accept' => 'application/json'])));
         $html = $renderer->render(new ErrorOccurrence($error, 'ERR-test'), new HttpContext(new ServerRequest('GET', '/', ['Accept' => 'application/json;q=0, text/html'])));
         self::assertSame('application/json; charset=utf-8', $json->contentType);
-        self::assertIsArray(json_decode($json->content, true, flags: JSON_THROW_ON_ERROR));
+        $payload = json_decode($json->content, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('failure', $payload['error']['message']);
         self::assertSame('text/html; charset=utf-8', $html->contentType);
-        self::assertStringContainsString('<html', strtolower($html->content));
+        self::assertTrue(str_contains(strtolower($html->content), '<html'));
         self::assertSame($json->content, (string) $json);
-        self::assertSame($html->content, (string) $html);
+        self::assertTrue($html->content === (string) $html);
     }
 }

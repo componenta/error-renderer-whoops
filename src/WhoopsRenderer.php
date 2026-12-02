@@ -20,7 +20,7 @@ use Whoops\RunInterface;
 /** Development renderer; creates a request-local Whoops runner. */
 final readonly class WhoopsRenderer implements ErrorRendererInterface
 {
-    /** @param Closure(): RunInterface|null $runFactory */
+    /** @param (Closure(): RunInterface)|null $runFactory Creates an unregistered runner owned by one render. */
     public function __construct(private ?Closure $runFactory = null)
     {
     }
@@ -62,6 +62,10 @@ final readonly class WhoopsRenderer implements ErrorRendererInterface
         $run->clearHandlers();
         $run->pushHandler($handler);
 
-        return $run->handleException($exception);
+        try {
+            return $run->handleException($exception);
+        } finally {
+            $run->popHandler();
+        }
     }
 }

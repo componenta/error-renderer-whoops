@@ -24,6 +24,10 @@ $contentType = $result->contentType;
 
 `WhoopsRenderer` always supports the passed exception/context pair. For HTTP contexts it chooses JSON or HTML output from request headers; for other contexts it falls back to plain text.
 
+When supplying a `runFactory`, return a fresh unregistered `RunInterface` for each render. The renderer owns its handler stack for that call and disables output, status emission, and exit. Whoops diagnostic representations may include exception details, paths, and ambient PHP request data.
+
+HTML from `PrettyPageHandler` uses PHP cycle collection to release its internal template data after rendering.
+
 ## Boundary
 
 The package only provides `WhoopsRenderer`. Reporting contracts and HTTP/CLI handlers are provided by `componenta/error-handler`; application renderer/listener wiring is provided by `componenta/error-handler-app`.
