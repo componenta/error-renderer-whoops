@@ -32,4 +32,4 @@ $contentType = $result->contentType;
 
 Пакет предоставляет только `WhoopsRenderer`. Контракты отчётов об ошибках и HTTP/CLI-обработчики находятся в `componenta/error-handler`; настройку рендереров приложения и слушателей выполняет `componenta/error-handler-app`.
 
-Метод `render()` возвращает объект `RenderedError` из ядра с полями `content`, `contentType` и преобразованием в строку. Требуется Error Handler 2.
+Метод `render()` возвращает объект `RenderedError` из ядра с полями `content`, `contentType` и преобразованием в строку. Для изоляции вывода адаптер использует `RenderBuffer` из `componenta/error-handler ^2.1`.

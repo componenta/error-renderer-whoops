@@ -55,17 +55,27 @@ final readonly class WhoopsRenderer implements ErrorRendererInterface
 
     private function renderWith(Throwable $exception, HandlerInterface $handler): string
     {
-        $run = $this->runFactory === null ? new Run() : ($this->runFactory)();
-        $run->allowQuit(false);
-        $run->writeToOutput(false);
-        $run->sendHttpCode(false);
-        $run->clearHandlers();
-        $run->pushHandler($handler);
+        return RenderBuffer::capture(function () use ($exception, $handler): string {
+            $run = $this->runFactory === null ? new Run() : ($this->runFactory)();
+            $run->allowQuit(false);
+            $run->writeToOutput(false);
+            $run->sendHttpCode(false);
+            $run->clearHandlers();
+            $run->pushHandler($handler);
 
-        try {
-            return $run->handleException($exception);
-        } finally {
+            try {
+                $content = $run->handleException($exception);
+            } catch (Throwable $failure) {
+                try {
+                    $run->popHandler();
+                } catch (Throwable) {
+                    // Keep the original failure if this request-local runner also fails during cleanup.
+                }
+                throw $failure;
+            }
+
             $run->popHandler();
-        }
+            return $content;
+        }, 'Whoops');
     }
 }
